@@ -469,3 +469,42 @@ During development of your app, you should use the Plugin in sandbox mode to ena
     }
     PaymentPlugin.paymentStatus(paymentStatusRequest, paymentStatusSuccess, paymentStatusFail);
 ```
+
+
+## Troubleshooting
+
+### `Failed to fetch plugin ... via registry`
+
+This plugin is **not published to the npm registry**. Cordova and Ionic try the
+registry first, which is why you may see an error like:
+
+```
+Error: Failed to fetch plugin https://github.com/techquest/cordova-payment-plugin-2.git via registry.
+Probably this is either a connection problem, or plugin spec is incorrect.
+```
+
+The error wording is misleading. The plugin is installed directly from this git
+repository, not from npm. To make Cordova or Ionic skip the registry lookup, use
+the `--fetch` flag with a fully qualified git URL:
+
+```bash
+cordova plugin add https://github.com/techquest/cordova-payment-plugin-2.git --save
+ionic cordova plugin add https://github.com/techquest/cordova-payment-plugin-2.git --save
+```
+
+If you are still seeing the same error, also check that:
+
+1. You are inside a Cordova project (a folder that contains `config.xml`).
+2. Your network can reach `github.com` (some corporate proxies block raw
+   `git+https` clones).
+3. You are running a recent Cordova CLI (`cordova --version` should report 9 or
+   newer).
+4. Your `package.json` does not pin an old plugin spec that points at a missing
+   commit. Remove the entry from `cordova.plugins` and reinstall.
+
+If the install completes but Ionic v4 still cannot resolve the plugin at
+runtime, regenerate the platform after installing the plugin:
+
+```bash
+cordova platform rm android && cordova platform add android
+```
